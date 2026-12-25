@@ -1,0 +1,49 @@
+/* 紅藍之境外觀層：只改樣式，刪除呢個檔嘅 <link> 就還原 */
+body{background:#070B2A url(img/bg.webp) center top/cover fixed;padding:10px}
+.sign{border:0;box-shadow:none;background:none;padding:4px;margin-bottom:6px}
+.sign h1{font:italic 900 26px Montserrat,system-ui,sans-serif;letter-spacing:.08em;text-shadow:-6px 0 16px #00A8FF,6px 0 16px #FF2E43}
+.sign p{color:#cbd5e1;text-shadow:none}
+.panel{max-width:480px;background:rgba(7,11,42,.6);border:1px solid;border-image:linear-gradient(90deg,#00A8FF,#FF2E43) 1;border-radius:0;box-shadow:0 0 24px rgba(0,0,0,.5)}
+.authbox,.playerbar,.helpbox{background:rgba(10,25,47,.88);border:1px solid #27457d;border-radius:14px}
+input,select{border-color:#27457d;background:#0b1236}
+.tab{border-color:#27457d;background:#0b1236}
+.mode-tabs .tab{min-height:72px;border-radius:14px}
+.mode-tabs .tab.active{border-color:#FFD15C;background:#3d2f12;color:#FFD15C;box-shadow:0 0 14px rgba(255,209,92,.6)}
+.playbtn,.bigbtn.playbtn{min-height:62px;border:0;border-radius:0;background:linear-gradient(#34d399,#059669);color:#04231a;font-size:22px;box-shadow:none;clip-path:polygon(20px 0,calc(100% - 20px) 0,100% 50%,calc(100% - 20px) 100%,20px 100%,0 50%)}
+.duel{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;margin:6px -8px;text-align:center;font:italic 900 24px Montserrat,system-ui,sans-serif}
+.duel img{width:100%;height:180px;object-fit:contain;-webkit-mask-image:linear-gradient(#000 80%,transparent);mask-image:linear-gradient(#000 80%,transparent)}
+.duel .blu{color:#7DD3FC}.duel .rex{color:#FDA4AF}
+.duel .blu img{filter:drop-shadow(0 0 14px #00A8FF)}.duel .rex img{filter:drop-shadow(0 0 14px #FF2E43)}
+.duel>b{align-self:center;font-size:42px;color:#FFD15C;text-shadow:0 0 16px #ff9d00,3px 3px 0 #7a3b00}
+.bottomnav{background:#080e28;border-top:1px solid #27457d}
+.navbtn.active{color:#FFD15C}
+.score{border:2px solid #00A8FF;background:#0A192F;border-radius:14px}
+.score.red{border-color:#FF2E43;background:#2A0A12}
+.score.blue::before,.score.red::before{content:"";display:block;width:48px;height:48px;margin:0 auto;border-radius:50%;background:url(img/blu.webp) top/cover}
+.score.red::before{background-image:url(img/rex.webp)}
+.score b{font-style:italic;font-size:34px}
+.hex.empty polygon{fill:#0b1232;stroke:#34406e}
+.hex.blue polygon{fill:#0A192F;stroke:#00A8FF}
+.hex.red polygon{fill:#2A0A12;stroke:#FF2E43}
+.hex image{pointer-events:none}
+.hex text{fill:#fff;font-weight:900;paint-order:stroke;stroke:#050816;stroke-width:4px;pointer-events:none}
+.hex.legal polygon{stroke:#FFD15C;stroke-width:3}
+.hand{gap:8px}
+.card,.card.redturn{width:68px;height:78px;border:0;border-radius:0;background:url(img/ice.webp) center/100% 100%;color:#fff;font-size:26px;font-weight:900;text-shadow:0 0 4px #000,0 2px 3px #000;box-shadow:none;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.card.redturn{background-image:url(img/lava.webp)}
+.card.selected{transform:translateY(-10px);filter:brightness(1.45) sepia(.45)}
+.card:disabled{opacity:.55}
+.card:focus-visible{outline:3px solid #FFD15C;outline-offset:-10px}
+@media(max-height:700px){.duel img{height:130px}}
+/* 開局設定彈窗 */
+#setup{margin:auto auto 0;width:min(440px,100%);max-width:100%;max-height:88vh;padding:18px 16px;color:#fff;background:#0A1230;border:2px solid transparent;border-radius:18px 18px 0 0;background:linear-gradient(#0A1230,#0A1230) padding-box,linear-gradient(90deg,#00A8FF,#FF2E43) border-box;text-align:center}
+#setup::backdrop{background:rgba(3,6,20,.45)}
+#setup h2{margin:4px 44px 14px;font-size:26px;background:linear-gradient(90deg,#7DD3FC,#FDA4AF);-webkit-background-clip:text;background-clip:text;color:transparent}
+#setup h3{margin:14px 0 8px;font-size:15px;text-align:left}
+#setupClose{position:absolute;top:10px;right:10px;width:44px;height:44px;border:2px solid #38bdf8;border-radius:12px;background:#0b1236;color:#fff;font-size:18px}
+.chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.chips button{min-height:58px;padding:6px 14px;border:0;background:#12305a;color:#BAE6FD;font-weight:800;font-size:13px;clip-path:polygon(12px 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,12px 100%,0 50%)}
+.chips button:last-child{background:#451521;color:#FECDD3}
+.chips button[aria-pressed="true"]{background:linear-gradient(#FFD15C,#d99a1c);color:#2b1a00}
+.chips button:focus-visible{outline:3px solid #fff;outline-offset:-6px}
+#setup .playbtn{margin:18px 0 4px}

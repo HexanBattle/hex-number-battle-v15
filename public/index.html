@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>六角數字對戰《Hexa Clash：紅藍之境》</title>
+<link rel="stylesheet" href="/style.css?v=20261225e"><link rel="stylesheet" href="/skin.css?v=20261225e"></head>
+<body>
+<header class="sign">
+<button class="globe-btn" type="button" data-lang-open aria-label="Language" aria-haspopup="dialog" title="Language"><svg viewBox="0 0 24 24" fill="none" stroke="#7dd3fc" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/></svg></button>
+<h1 data-i18n="title">六角對戰</h1><p data-i18n="subtitle">紅 藍 之 境</p></header>
+
+<main id="lobby" class="panel">
+  <!-- ===== 主頁：開局優先，唔使碌 ===== -->
+  <section id="view-home" class="view">
+    <button id="playerBar" class="playerbar" type="button" aria-label="開啟我的檔案">
+      <span class="playerbar-main"><b id="playerName" data-i18n="player">玩家</b><span id="playerStatus" class="chip" data-i18n="guest">訪客</span></span>
+      <span id="wallet" class="playerbar-wallet" data-i18n="loading">載入中…</span>
+      <span class="playerbar-arrow" aria-hidden="true">›</span>
+    </button>
+
+    <div class="duel"><div class="blu"><img src="/img/blu.webp" alt="">BLU</div><b>VS</b><div class="rex"><img src="/img/rex.webp" alt="">REX</div></div>
+
+    <div id="accountChoices" class="accountchoices">
+      <button id="homeGuestBtn" class="choicebtn guestchoice" type="button" data-i18n="guestTry">訪客試玩</button>
+      <button id="homeNewAccountBtn" class="choicebtn newchoice" type="button" data-i18n="newAccountReward">開新帳戶登入 · 送 100 代幣</button>
+    </div>
+
+    <p class="story-line"><span data-i18n="storyLine">Rex 同 Blu 係永遠嘅對手，亦係永遠嘅朋友——每一次較量，都係共同成長嘅起點。</span>
+      <button id="storyBtn" class="linkbtn" type="button" data-i18n="readStory">讀故事</button></p>
+
+    <div id="guestBanner" class="guestbanner compact hidden" role="alert">
+      <b data-i18n="guestNotSaved">⚠️ 訪客紀錄未永久保存</b>
+      <span id="guestBannerText"></span>
+      <div id="guestBannerActions" class="guestbanneractions"></div>
+    </div>
+
+    <div class="tabs mode-tabs" role="tablist" aria-label="對戰模式">
+      <button data-mode="room" class="tab active" aria-pressed="true" type="button" data-i18n="modeRoom">🏠 房號對戰</button>
+      <button data-mode="ai" class="tab" aria-pressed="false" type="button" data-i18n="modeAI">🤖 對電腦</button>
+      <button data-mode="local" class="tab" aria-pressed="false" type="button" data-i18n="modeLocal">👥 同機雙人</button>
+    </div>
+
+    <button id="goBtn" class="bigbtn playbtn" type="button">GO</button>
+    <dialog id="setup" aria-labelledby="setupTitle">
+      <button id="setupClose" type="button" aria-label="Close">✕</button>
+      <h2 id="setupTitle"></h2>
+      <h3><span data-i18n="board">版圖</span></h3><div id="sizeChips" class="chips"></div>
+      <h3><span data-i18n="special">特別牌</span></h3><div id="specialChips" class="chips"></div>
+      <div hidden><div class="compact-grid">
+      <label><span data-i18n="board">版圖</span>
+        <select id="size"><option value="short" data-i18n="short">短局 · 20 格</option>
+        <option value="medium" data-i18n="medium">中局 · 36 格</option>
+        <option value="long" data-i18n="long">長局 · 50 格</option></select></label>
+      <label><span data-i18n="special">特別牌</span>
+        <select id="special"><option value="random" data-i18n="specialRandom">隨機</option>
+        <option value="all" data-i18n="specialAll">盡量提供已解鎖特別牌</option>
+        <option value="none" data-i18n="specialNone">冇特別牌</option></select></label>
+    </div></div>
+      <button id="createBtn" class="bigbtn playbtn" type="button" data-i18n="start">▶ 開局</button>
+    </dialog>
+
+    <div id="joinBox" class="joinrow">
+      <input id="joinCode" maxlength="6" placeholder="輸入 6 位房號" data-i18n-placeholder="joinPlaceholder" aria-label="房號" style="text-transform:uppercase">
+      <button id="joinBtn" class="joinbtn" type="button" data-i18n="joinRoom">加入房間</button>
+    </div>
+    <p id="lobbyMsg" class="msg" role="status" aria-live="polite"></p>
+  </section>
+
+  <!-- ===== 我的檔案：登入／綁定／等級／紀錄／設定 ===== -->
+  <section id="view-profile" class="view hidden">
+    <h2 class="view-title" data-i18n="profileTitle">👤 我的檔案</h2>
+    <div id="authBox" class="authbox">
+      <div id="authStatus" data-i18n="loadingAuth">載入登入狀態…</div>
+      <div id="bindingRewardBox" class="rewardbox" data-i18n="reward">🎁 綁定帳戶送 100 代幣（只送一次）</div>
+      <h3 id="newAccountTitle" class="choice-title" data-i18n="newAccount">開新帳戶登入</h3>
+      <div id="authButtons" class="authbtns">
+        <a id="googleBtn" class="authbtn hidden" href="/auth/google" data-i18n="googleNew">用 Google 開新帳戶登入</a>
+        <a id="appleBtn" class="authbtn hidden" href="/auth/apple" data-i18n="appleNew">用 Apple 開新帳戶登入</a>
+      </div>
+      <div id="emailBox" class="emailbox hidden">
+        <label id="emailLabel" for="emailInput" data-i18n="emailNew">用電郵開新帳戶登入</label>
+        <input id="emailInput" type="email" placeholder="你嘅電郵地址" data-i18n-placeholder="emailPlaceholder" autocomplete="email">
+        <button id="emailBtn" class="authbtn" type="button" data-i18n="sendLoginLink">寄登入連結俾我</button>
+      </div>
+      <p id="comingSoon" class="comingsoon hidden"></p>
+      <div id="guestChoice">
+        <div class="choice-divider"><span data-i18n="or">或者</span></div>
+        <button id="guestBtn" class="authbtn guestbtn" type="button" data-i18n="guestNow">即刻玩 · 訪客試玩</button>
+        <p id="guestNote" class="authnote" data-i18n="guestNote">唔使登入，撳上面就玩得。紀錄會先幫你留住，之後綁定正式帳戶都唔會唔見，仲有 100 代幣獎勵。</p>
+      </div>
+      <div id="boundBox"></div>
+      <div id="profileBox"></div>
+      <div id="mergeBox" class="hidden">
+        <p data-i18n="mergeText">呢個登入方式已經綁定咗另一個帳戶。合併會將你而家帳戶嘅等級、經驗、勝負紀錄、代幣同對戰次數併入嗰個帳戶，之後用嗰個帳戶登入。唔合併嘅話，兩個帳戶會分開保留。</p>
+        <button id="mergeConfirmBtn" class="authbtn" type="button" data-i18n="mergeConfirm">確認合併</button>
+        <button id="mergeCancelBtn" class="authbtn" type="button" data-i18n="mergeCancel">唔合併</button>
+      </div>
+      <p id="authMsg" class="msg"></p>
+    </div>
+    <div class="authbox" id="friendsBox">
+      <div><b data-i18n="friendsTitle">👥 好友</b> <span id="friendsOnlineCount" class="chip hidden"></span></div>
+      <p id="friendsGuestNote" class="authnote" data-i18n="friendsGuest">登入正式帳戶之後就可以加好友、睇邊個在線，同埋直接申請入好友間房。</p>
+      <div id="friendsMain" class="hidden">
+        <div class="friend-addrow">
+          <input id="friendQuery" maxlength="80" placeholder="好友名稱或電郵" data-i18n-placeholder="friendAddPlaceholder" aria-label="好友名稱或電郵">
+          <button id="friendAddBtn" class="joinbtn" type="button" data-i18n="friendAdd">加好友</button>
+        </div>
+        <div id="friendRequests"></div>
+        <div id="friendsList"></div>
+      </div>
+      <p id="friendsMsg" class="msg" role="status" aria-live="polite"></p>
+    </div>
+    <div class="authbox">
+      <div><b data-i18n="settings">⚙️ 設定</b></div>
+      <label><span data-i18n="playerName">玩家名稱</span> <input id="name" maxlength="24" placeholder="例如：Man" data-i18n-placeholder="namePlaceholder"></label>
+      <button class="lang-setting-row" type="button" data-lang-open aria-label="Language" aria-haspopup="dialog">
+<span class="lang-setting-globe" aria-hidden="true">🌐</span><span data-i18n="language">語言</span>
+<span class="lang-current" data-lang-current>廣東話</span><span class="lang-setting-arrow" aria-hidden="true">›</span></button>
+      <button id="logoutBtn" class="authbtn hidden" type="button" data-i18n="logout">登出</button>
+    </div>
+  </section>
+
+  <!-- ===== 商店 ===== -->
+  <section id="view-shop" class="view hidden">
+    <h2 class="view-title" data-i18n="shopTitle">🛒 商店</h2>
+    <div id="shopBox" class="authbox">
+      <div><b data-i18n="shopHeading">代幣／對戰次數／Pass</b> <span id="shopMode" class="chip hidden"></span></div>
+      <p id="shopNote" class="authnote" data-i18n="shopLoading">載入商店…</p>
+      <div class="tabs" id="shopCurrency" role="tablist">
+        <button data-cur="hkd" class="tab active" type="button" data-i18n="currencyHkd">港幣 HKD</button>
+        <button data-cur="twd" class="tab" type="button" data-i18n="currencyTwd">新台幣 TWD</button>
+      </div>
+      <label><span data-i18n="coupon">折扣券碼（如有）</span><input id="couponInput" placeholder="例如 CPN-XXXX" data-i18n-placeholder="couponPlaceholder"></label>
+      <div id="shopList"></div>
+      <p id="shopMsg" class="msg"></p>
+      <div id="myOrders"></div>
+      <p class="authnote"><span data-i18n="shopFooter">商店未開放付款時唔會扣款；正式開放後付款由安全付款平台處理，買之前請先綁定正式帳戶。</span>
+      <a href="/terms" data-i18n="terms">條款</a> · <a href="/privacy" data-i18n="privacy">私隱</a> · <a href="/refund" data-i18n="refund">退款政策</a></p>
+    </div>
+  </section>
+
+  <!-- ===== 我的優惠 ===== -->
+  <section id="view-offers" class="view hidden">
+    <h2 class="view-title" data-i18n="offersTitle">🎁 我的優惠</h2>
+    <div id="offersBox" class="authbox">
+      <div id="offersList"><div data-i18n="offersEmptyLogin">登入或者訪客試玩之後，優惠會喺呢度出現。</div></div>
+      <p id="offersMsg" class="msg"></p>
+    </div>
+  </section>
+
+  <!-- ===== 玩法／故事 ===== -->
+  <section id="view-help" class="view hidden">
+    <h2 class="view-title" data-i18n="helpTitle">📖 玩法</h2>
+    <div class="authbox helpbox">
+      <p data-i18n="howPlay"><b>點玩？</b>輪流將手牌數字放上六角棋盤。放低嘅數字大過相鄰對手格，就會翻轉嗰格做你嘅顏色；<b>同分唔翻</b>。打完之後，邊方數字總分高邊方贏。</p>
+      <p data-i18n="handHelp"><b>手牌：</b>開局 4 張，出牌後抽 1 張，雙方抽牌次序相同，公平對決。</p>
+      <p data-i18n="specialHelp"><b>特別牌（icon）：</b>🔒 鎖住相鄰格 · 💣 炸彈變中立 · ⇄ 反轉藍紅 · ⛔ 封格 · ⬆ 強化 · ⬇ 削弱 · ★ 萬能 · ↺ 多一回合 · ⇋ 交換 · ⧉ 複製 · ✚ 修復。等級越高解鎖越多，但每局雙方牌池以較低等級為準。</p>
+      <p data-i18n="energyHelp">對戰次數：上限 5 次，開房／對電腦／同機／加入房間／再玩一局每人用 1 次，12 分鐘回 1 次；用完可用 500 代幣補充 1 次。</p>
+      <p data-i18n="levelHelp"><b>升級：</b>贏 +100 XP、和 +50、輸 +30，500 XP 升一級，最高 Lv 10。</p>
+      <button id="storyBtn2" class="authbtn" type="button" data-i18n="readStoryFull">讀《Hexa Clash：紅藍之境》故事</button>
+    </div>
+    <div class="authbox helpbox">
+    <article id="storyArticle" class="story-article">
+      <h3>《Hexa Clash：紅藍之境》</h3>
+      <p class="story-tagline">每一次較量，都是彼此共同成長的起點。</p>
+      <figure class="story-fig story-diagram" data-story-diagram="1" role="img" aria-label="紅色六角形 Rex 赤克斯同藍色六角形 Blu 布魯"></figure>
+      <h4>故事背景</h4>
+      <p>喺一個每場都由隨機形狀六角形棋盤組成嘅世界——「數域大陸」（Numeria），只有紅、藍兩個陣營。每場棋盤形狀都唔規則，開局全部空格；未亮起嘅空格，係等緊雙方嚟爭奪嘅土地；一旦放低數字，嗰格就屬於其中一方。每格數字代表能量，數字大小決定爭奪時邊個佔上風，最後唔係淨係鬥邊個格數多，而係鬥邊方數字總分高。</p>
+      <p><b class="rex">Rex（赤克斯）</b>係紅色六角形，熱情、勇敢，鍾意主動進攻，享受擴張領土嘅快感。<b class="blu">Blu（布魯）</b>係藍色六角形，冷靜、聰明，擅長觀察數字、部署防守同反攻。佢哋由細一齊成長，分屬唔同陣營，但友情從來唔會因為領土得失而改變。</p>
+      <figure class="story-fig story-diagram" data-story-diagram="2" role="img" aria-label="數域大陸紅藍六角形領土相接"></figure>
+      <h4>第一章：紅藍之戰</h4>
+      <p>每場開始時棋盤全係空格，Rex 同 Blu 輪流將 1–10 嘅數字牌放去任何空格，迎接新挑戰。當你放低嘅數字大過相鄰對手格，就會將嗰格翻轉成自己嘅顏色——例如紅色 9 大過藍色 7，嗰格就歸紅方；但如果大家同分，例如 7 對 7，就邊個都翻唔到邊個。<b>大過先翻，同分唔翻。</b></p>
+      <figure class="story-fig story-diagram" data-story-diagram="3" role="img" aria-label="紅色 9 大過藍色 7"></figure>
+      <p>「今次我贏喇！」Rex 興奮咁講。Blu 笑住答：「唔緊要，下次我會攞返嚟！」紅色領土不斷擴張，藍色逐漸縮小——但呢個唔係故事嘅結束。</p>
+      <h4>第二章：失去與奪回</h4>
+      <p>領土爭奪從來唔係一成不變。昨日強大嘅位置，今日可能變成弱點。Blu 觀察 Rex 嘅進攻，發現紅方雖然領土多，但有啲邊界數字唔高，於是集中力量，揀啱位置反攻，成功奪回大片領土。</p>
+      <figure class="story-fig story-diagram" data-story-diagram="4" role="img" aria-label="紅藍領土喺對戰中逐步逆轉"></figure>
+      <p>Rex 輸咗，卻冇嬲：「原來你係咁部署㗎！下次我都要諗清楚先進攻。」大陸上面仲有雙方留低嘅工具同印記：鎖住改唔到嘅格、炸過暫時變灰、唔屬於任何一方嘅焦土、令藍紅倒轉嘅反轉，仲有封格、強化、削弱、萬能、多一回合、交換、複製同修復——合共 11 張特別牌，牌面用 icon 顯示，佔住嗰格，係佢哋較量嘅一部分。每一次失敗，都學到新策略；每一次勝利，亦俾對方發現自己嘅不足。</p>
+      <h4>第三章：友情的約定</h4>
+      <p>對戰越嚟越多，Rex 同 Blu 發現，如果只顧爭領土而唔繼續成長，數字能量就會停滯。一次對戰結束後，佢哋嚟到紅藍交界，作出約定：「無論今次邊個贏，邊個輸，我哋都要一齊升級。」</p>
+      <p>從此，每場結束雙方都有成長：贏 +100 XP，仲有代幣獎勵；和局 +50 XP；輸都有 +30 XP 同重新挑戰嘅機會。<b>輸掉嘅係領土，唔係成長嘅資格。</b></p>
+      <h4>第四章：共同升級</h4>
+      <p>佢哋各自累積經驗、各自升級，由 Lv 1 一路升到最高 Lv 10，逐步解鎖更多特別牌。等級唔係用嚟蝦人：每局雙方牌池以較低等級嗰位為準，抽牌次序亦完全相同，公平較量。版圖可以揀短局、中局或者長局，世界大小由你哋決定。</p>
+      <figure class="story-fig story-diagram" data-story-diagram="5" role="img" aria-label="Rex 同 Blu 由 Lv 1 逐步升到 Lv 10"></figure>
+      <p>佢哋唔需要放棄競爭，亦唔需要合併陣營。因為正正有對方做對手，自己先有繼續進步嘅動力——你升一級，我就追一級，一齊變強。</p>
+      <h4>最終章：永遠的對手，永遠的朋友</h4>
+      <p>有時棋盤上面紅色數字總分大幅領先，有時藍色又憑策略反超；空格、特別牌、中立格同封格仍然會留喺棋盤上面。佢哋會為勝利高興、為失敗不甘心，亦會欣賞對方精彩嘅表現。每場結束，佢哋都返到紅藍交界。</p>
+      <p>Rex 問：「準備好再嚟一場未？」Blu 笑住答：「當然，今次我一定贏你！」</p>
+      <p>兩位朋友再次踏上各自領土。新嘅數字出現，新嘅較量開始。佢哋係對手，亦係朋友；爭奪彼此嘅領土，卻共同擁有成長嘅未來。</p>
+      <p class="story-core"><b>Compete. Grow. Level Up Together.</b><br>互相較量，共同成長，一起升級。</p>
+    </article>
+    </div>
+  </section>
+</main>
+
+<nav id="bottomNav" class="bottomnav" aria-label="主導航">
+  <button data-view="home" class="navbtn active" type="button"><span>🏠</span><span data-i18n="navHome">主頁</span></button>
+  <button data-view="profile" class="navbtn" type="button"><span>👤</span><span data-i18n="navProfile">檔案</span></button>
+  <button data-view="shop" class="navbtn" type="button"><span>🛒</span><span data-i18n="navShop">商店</span></button>
+  <button data-view="offers" class="navbtn" type="button"><span>🎁</span><span data-i18n="navOffers">優惠</span></button>
+  <button data-view="help" class="navbtn" type="button"><span>📖</span><span data-i18n="navHelp">玩法</span></button>
+</nav>
+
+<section id="game" class="panel hidden">
+  <div class="scores">
+    <div class="score blue"><span id="blueName" data-i18n="blue">藍方</span><b id="blueScore">0</b></div>
+    <div class="mid"><button id="roomInfo" type="button" class="room-info" title="Copy"></button><div id="turnInfo"></div></div>
+    <div class="score red"><span id="redName" data-i18n="red">紅方</span><b id="redScore">0</b></div>
+  </div>
+  <div id="joinRequestBanner" class="joinbanner hidden" role="alert"></div>
+  <div id="spectatorInfo" class="spectator-info hidden" role="status"></div>
+  <div id="coach" class="coach hidden"></div>
+  <div id="guestGameReminder" class="guestbanner hidden" role="alert">
+    <b data-i18n="guestNotSaved">⚠️ 訪客紀錄未永久保存</b>
+    <span id="guestGameReminderText"></span>
+    <button id="guestBindBtn" class="authbtn" type="button" data-i18n="guestBindBtn">返大廳登入綁定，保留紀錄</button>
+  </div>
+  <svg id="board" viewBox="-260 -260 520 520" role="img" aria-label="棋盤" data-i18n-aria="boardAria"></svg>
+  <div id="hand" class="hand" aria-label="手牌" data-i18n-aria="handAria"></div>
+  <p id="gameMsg" class="msg" role="status" aria-live="polite"></p>
+  <div id="chatBox" class="chatbox hidden">
+    <div class="chat-head">
+      <button id="chatToggleBtn" class="chat-toggle" type="button" aria-expanded="false" aria-controls="chatPanel">
+        <span data-i18n="chatTitle">💬 對話</span><span id="chatUnread" class="chat-unread hidden"></span><span id="chatChevron" aria-hidden="true">▸</span>
+      </button>
+    </div>
+    <div id="chatPanel" class="chat-panel hidden">
+      <button id="chatPermanentBtn" class="linkbtn hidden" type="button" data-i18n="chatPermanentBtn">用 100 代幣永久保存我同呢位玩家嘅對話</button>
+      <div id="chatPermanentDone" class="chat-permanent-done hidden" data-i18n="chatPermanentDone">✓ 你同呢位玩家嘅對話已永久保存（只限你睇返）</div>
+      <div id="chatMessages" class="chat-messages" aria-live="polite"></div>
+    </div>
+    <div class="chat-row" id="chatRow">
+      <input id="chatInput" maxlength="200" placeholder="打句嘢…（最多 200 字）" data-i18n-placeholder="chatPlaceholder" aria-label="對話訊息" autocomplete="off" enterkeyhint="send">
+      <button id="chatSendBtn" class="chat-send" type="button" aria-label="傳送" title="傳送">➤</button>
+    </div>
+  </div>
+  <div class="actions" id="gameActions">
+    <button id="revealBtn" class="game-action reveal-chip" type="button" aria-label="公開手牌（同意後扣 200 代幣）" title="公開手牌（同意後扣 200 代幣）">👁️ 200🪙</button>
+    <button id="rematchBtn" class="game-action rematch-action hidden" type="button" data-i18n="rematch">再玩一局</button>
+    <button id="gameMenuBtn" class="game-action menu-action" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="leaveBtn" aria-label="選單" title="選單">☰</button>
+    <button id="leaveBtn" class="game-action home-action hidden" type="button" data-i18n="leave">返大廳</button>
+    <button id="addFriendBtn" class="game-action friend-action hidden" type="button" data-i18n="addFriendShort">＋好友</button>
+    <button id="friendBindChip" class="game-action friend-bind-chip hidden" type="button"></button>
+  </div>
+</section>
+
+<dialog id="story"><button type="button" onclick="document.getElementById('story').close()" class="story-close" aria-label="Close">✕</button><div id="storyDialogBody"></div>
+<button type="button" onclick="document.getElementById('story').close()" class="bigbtn" data-i18n="understood">明白</button></dialog>
+
+<dialog id="langDialog" class="lang-dialog" aria-label="Language">
+<div class="lang-sheet">
+<div class="lang-sheet-head"><h2 data-i18n="language">語言</h2>
+<button class="lang-close" type="button" data-lang-close aria-label="Close">✕</button></div>
+<div id="langList" class="lang-list" role="listbox" aria-label="Language"></div>
+</div></dialog>
+
+<script src="/i18n.js?v=20261225e"></script>
+<script src="/app.js?v=20261225e"></script><script src="/setup.js?v=20261225e"></script>
+</body></html>
