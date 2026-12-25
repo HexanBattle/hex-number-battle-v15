@@ -1,0 +1,81 @@
+# Render: https://render.com  (New > Blueprint > connect the GitHub repo)
+# Includes a Postgres database for permanent accounts/records. If you already
+# deployed the web service, adding this database via Blueprint sync will
+# create it and wire DATABASE_URL automatically. Check Render's current
+# Postgres pricing/expiry for the free plan before relying on it long-term.
+databases:
+  - name: hex-number-battle-db
+    plan: free
+services:
+  - type: web
+    name: hex-number-battle
+    runtime: node
+    plan: free
+    buildCommand: npm install --omit=dev
+    startCommand: node server.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      - key: NODE_ENV
+        value: production
+      - key: APP_BASE_URL
+        value: https://hex-number-battle.onrender.com
+      - key: DATABASE_URL
+        fromDatabase:
+          name: hex-number-battle-db
+          property: connectionString
+      - key: SESSION_SECRET
+        generateValue: true
+      # Fill these in the Render dashboard (Environment) when each login
+      # provider is set up. sync:false = Render asks you for the value and
+      # never stores it in GitHub. Leave blank = that login shows 未設定.
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: APPLE_CLIENT_ID
+        sync: false
+      - key: APPLE_TEAM_ID
+        sync: false
+      - key: APPLE_KEY_ID
+        sync: false
+      - key: APPLE_PRIVATE_KEY
+        sync: false
+      - key: APPLE_DOMAIN_ASSOCIATION
+        sync: false
+      # Email login: Render free blocks outbound SMTP ports, so Brevo
+      # HTTPS API is the working route (verify sender at brevo.com first).
+      - key: BREVO_API_KEY
+        sync: false
+      - key: EMAIL_FROM
+        sync: false
+      - key: EMAIL_ALLOW_SMTP
+        sync: false
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        sync: false
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: SMTP_FROM
+        sync: false
+      # Staff backend bootstrap: set ADMIN_USERNAME + a strong
+      # ADMIN_PASSWORD in Render to create the first owner account,
+      # log in at /admin and change the password. Never commit it.
+      - key: ADMIN_USERNAME
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: ADMIN_EMAILS
+        sync: false
+      # Stripe shop: fill TEST keys first, live keys only after go-live.
+      # Leave blank = shop shows 即將推出, no charging.
+      - key: STRIPE_PUBLISHABLE_KEY
+        sync: false
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false

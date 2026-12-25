@@ -1,0 +1,10 @@
+{
+  "name": "hex-number-battle-public",
+  "version": "0.2.0",
+  "private": true,
+  "description": "六角數字對戰《藍紅霓虹》公開部署版（房號對戰 + Google/Apple/電郵登入）",
+  "main": "server.js",
+  "scripts": { "start": "node server.js", "test": "node test.js" },
+  "engines": { "node": ">=18" },
+  "dependencies": { "pg": "^8.13.0" }
+}
