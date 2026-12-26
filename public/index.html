@@ -2,7 +2,7 @@
 <html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>六角數字對戰《Hexa Clash：紅藍之境》</title>
-<link rel="stylesheet" href="/style.css?v=20261226c"><link rel="stylesheet" href="/skin.css?v=20261226c"></head>
+<link rel="stylesheet" href="/style.css?v=20261226e"><link rel="stylesheet" href="/skin.css?v=20261226e"></head>
 <body>
 <header class="sign">
 <button class="globe-btn" type="button" data-lang-open aria-label="Language" aria-haspopup="dialog" title="Language"><svg viewBox="0 0 24 24" fill="none" stroke="#7dd3fc" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/></svg></button>
@@ -246,6 +246,12 @@
 <dialog id="story"><button type="button" onclick="document.getElementById('story').close()" class="story-close" aria-label="Close">✕</button><div id="storyDialogBody"></div>
 <button type="button" onclick="document.getElementById('story').close()" class="bigbtn" data-i18n="understood">明白</button></dialog>
 
+<dialog id="copyDialog" class="copy-dialog" aria-labelledby="copyTitle">
+<div class="copy-sheet"><h2 id="copyTitle"></h2>
+<div id="copyList" class="copy-list"></div>
+<button id="copyCancel" type="button" class="copy-cancel"></button>
+</div></dialog>
+
 <dialog id="langDialog" class="lang-dialog" aria-label="Language">
 <div class="lang-sheet">
 <div class="lang-sheet-head"><h2 data-i18n="language">語言</h2>
@@ -253,6 +259,6 @@
 <div id="langList" class="lang-list" role="listbox" aria-label="Language"></div>
 </div></dialog>
 
-<script src="/i18n.js?v=20261226c"></script>
-<script src="/app.js?v=20261226c"></script><script src="/setup.js?v=20261226c"></script>
+<script src="/i18n.js?v=20261226e"></script>
+<script src="/app.js?v=20261226e"></script><script src="/setup.js?v=20261226e"></script>
 </body></html>

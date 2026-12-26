@@ -506,3 +506,14 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom))}
 
 .actions .friend-action{border-color:#38bdf8;background:rgba(8,47,73,.65);color:#e0f2fe;white-space:nowrap}
 .actions .friend-bind-chip{border-color:rgba(250,204,21,.7);background:rgba(54,40,2,.45);color:#fef9c3;font-size:13px;padding:8px 12px}
+
+/* Copy-card effect picker */
+dialog.copy-dialog{width:min(92vw,380px);padding:0}
+.copy-sheet{padding:16px}
+.copy-sheet h2{margin:0 0 12px;font-size:17px;text-align:center;letter-spacing:.06em}
+.copy-list{display:grid;gap:8px}
+.copy-choice{min-height:48px;border-radius:12px;border:2px solid #38bdf8;
+ background:rgba(2,6,23,.6);color:#e2e8f0;font-size:16px;font-weight:700;cursor:pointer}
+.copy-choice:active{transform:scale(.98)}
+.copy-cancel{width:100%;min-height:44px;margin-top:10px;border-radius:12px;
+ border:1px solid #475569;background:transparent;color:#cbd5e1;font-size:15px;cursor:pointer}

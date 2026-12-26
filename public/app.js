@@ -31,7 +31,7 @@ function friendlyError(msg){
     cannot_add_self:t('friendSelf'),not_friends:t('friendNotFound'),
     room_not_waiting:t('friendJoinDeclined'),room_not_in_game:t('spectateUnavailable'),
     cannot_spectate_own_game:t('spectateUnavailable'),spectators_full:t('spectateUnavailable'),
-    login_required:t('buyLogin')};
+    login_required:t('buyLogin'),copy_choice_required:t('copyChoose'),copy_choice_invalid:t('copyChoose')};
   return map[msg]||t('serverFail');
 }
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -621,12 +621,53 @@ function render(){
   if(state.reveal.status==='requested')
     $('gameMsg').textContent=t(state.reveal.requestedBy===mine?'revealWaiting':'revealOpponent');
 }
+function copyNeighbours(q,r){
+  // Axial neighbours of (q,r) in the current board state.
+  const dirs=[[1,0],[1,-1],[0,-1],[-1,0],[-1,1],[0,1]];
+  return dirs.map(([dq,dr])=>state.cells.find(c=>c.q===q+dq&&c.r===r+dr)).filter(Boolean);
+}
+function chooseCopyEffect(options){
+  // Picker dialog: resolves the chosen special id, or null on cancel.
+  return new Promise(resolve=>{
+    const dlg=$('copyDialog'), list=$('copyList');
+    $('copyTitle').textContent=t('copyChoose');
+    $('copyCancel').textContent=t('copyCancel');
+    list.innerHTML='';
+    let done=false;
+    const finish=v=>{ if(done)return; done=true; dlg.close(); resolve(v); };
+    options.forEach(id=>{
+      const b=document.createElement('button');
+      b.type='button'; b.className='copy-choice';
+      b.textContent=ICONS[id]+' '+t('special'+id.replace(/^./,c=>c.toUpperCase()));
+      b.onclick=()=>finish(id);
+      list.appendChild(b);
+    });
+    $('copyCancel').onclick=()=>finish(null);
+    dlg.onclose=()=>{ if(!done){done=true;resolve(null);} };
+    dlg.showModal();
+  });
+}
 async function place(q,r){
   if(isSpectator())return;
   if(!selected){$('gameMsg').textContent=t('pickCard');return;}
+  const mine=myColor();
+  const card=(state.hands[mine]||[]).find(c=>c.id===selected);
+  let copyChoice=null;
+  if(card&&card.special==='copy'){
+    const nb=copyNeighbours(q,r);
+    if(!nb.some(c=>c.owner===mine)){
+      // No adjacent own number: choose a neighbouring special effect.
+      const options=[...new Set(nb.filter(c=>c.owner==='special'&&c.special&&c.special!=='copy')
+        .map(c=>c.special))];
+      if(options.length){
+        copyChoice=await chooseCopyEffect(options);
+        if(!copyChoice)return; // cancelled: keep the card selected
+      } // no target: wasted card, still playable
+    }
+  }
   try{
     const d=await api(`/api/rooms/${session.code}/move`,
-      {token:currentToken(),cardId:selected,q,r});
+      {token:currentToken(),cardId:selected,q,r,copyChoice});
     state=d.state;selected=null;
     localStorage.setItem('hexTutorialDone','1');
     $('gameMsg').textContent='';render();
