@@ -1389,15 +1389,14 @@ function flipWithNumber(g, placed, color){
       n.owner = color;
   }
 }
-function applyMove(g, color, card, q, r, wildValue){
+function applyMove(g, color, card, q, r){
   const cell = cellAt(g,q,r);
   if (!cell) return 'cell_not_found';
   if (cell.owner!==null) return 'cell_occupied';
   const opp = color==='blue'?'red':'blue';
   let extraTurn = false;
-  if (card.type==='num' || card.special==='wild' || card.special==='copy'){
+  if (card.type==='num' || card.special==='copy'){
     let value = card.value;
-    if (card.special==='wild') value = Math.min(10, Math.max(1, parseInt(wildValue)||10));
     if (card.special==='copy'){
       const own = neighbours(g,cell).filter(n=>n.owner===color).map(n=>n.value||0);
       value = own.length ? Math.max(...own) : 1;
@@ -1416,6 +1415,7 @@ function applyMove(g, color, card, q, r, wildValue){
       case 'boost': numbered.filter(n=>n.owner===color).forEach(n=>{n.value+=2;}); break;
       case 'weaken': numbered.filter(n=>n.owner===opp).forEach(n=>{n.value=Math.max(1,n.value-2);}); break;
       case 'repair': adj.filter(n=>n.owner==='neutral').forEach(n=>{n.owner=color;}); break;
+      case 'wild': numbered.filter(n=>n.owner===opp&&!n.locked).forEach(n=>{n.owner=color;}); break;
       case 'extra': extraTurn=true; break;
       case 'swap': {
         const own=g.cells.filter(c=>c.owner===color), foe=g.cells.filter(c=>c.owner===opp);
@@ -1446,7 +1446,7 @@ function aiMove(g){
       const clone = JSON.parse(JSON.stringify(g));
       const cCard = clone.hands[color].find(c=>c.id===card.id);
       clone.hands[color]=clone.hands[color].filter(c=>c.id!==card.id);
-      if (applyMove(clone,color,cCard,cell.q,cell.r,10)) continue;
+      if (applyMove(clone,color,cCard,cell.q,cell.r)) continue;
       const s=scores(clone), diff=s.red-s.blue + Math.random()*0.5;
       if (!best||diff>best.diff) best={diff,cardId:card.id,q:cell.q,r:cell.r};
     }
@@ -2765,13 +2765,13 @@ const server = http.createServer(async (req,res)=>{
         const idx=g.hands[color].findIndex(c=>c.id===b.cardId);
         if (idx<0) return send(res,400,{error:'card_not_in_hand'});
         const [card]=g.hands[color].splice(idx,1);
-        const err=applyMove(g,color,card,parseInt(b.q),parseInt(b.r),b.wildValue);
+        const err=applyMove(g,color,card,parseInt(b.q),parseInt(b.r));
         if (err){ g.hands[color].splice(idx,0,card); return send(res,400,{error:err}); }
         if (room.mode==='ai' && g.status==='playing' && g.turn==='red'){
           const mv=aiMove(g);
           if (mv){ const ai=g.hands.red.find(c=>c.id===mv.cardId);
             g.hands.red=g.hands.red.filter(c=>c.id!==mv.cardId);
-            applyMove(g,'red',ai,mv.q,mv.r,10); }
+            applyMove(g,'red',ai,mv.q,mv.r); }
         }
         awardIfFinished(room);
         return send(res,200,{ state:publicState(room,color) });
