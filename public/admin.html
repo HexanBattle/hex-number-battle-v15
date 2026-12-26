@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>六角數字對戰《Hexa Clash：紅藍之境》・客戶服務後台</title>
+<link rel="stylesheet" href="/style.css?v=20261224t">
+<link rel="stylesheet" href="/admin.css?v=20261224t">
+</head>
+<body>
+<header class="sign">
+  <h1>客戶服務後台</h1>
+  <p>藍 紅 霓 虹 ・ 員 工 專 用</p>
+</header>
+
+<main class="panel admin-panel">
+  <p class="msg" id="msg" role="status"></p>
+
+  <section id="loginBox" class="hidden">
+    <h2>員工登入</h2>
+    <p id="disabledMsg" class="warn hidden"></p>
+    <form id="loginForm">
+      <label>員工用戶名
+        <input id="adminUsername" autocomplete="username" placeholder="例如 owner 用戶名">
+      </label>
+      <label>密碼
+        <input id="adminPassword" type="password" autocomplete="current-password">
+      </label>
+      <button class="bigbtn" type="submit">登入後台</button>
+    </form>
+    <button id="allowlistBtn" class="bigbtn alt hidden" type="button">
+      用已登入電郵（白名單）入後台
+    </button>
+    <p class="hint">後台可以睇同改玩家參數、派代幣同優惠，唔好將員工密碼俾任何人。</p>
+  </section>
+
+  <section id="adminBox" class="hidden">
+    <div class="admin-head">
+      <div>已登入：<b id="adminName"></b> <span id="adminRole" class="chip"></span></div>
+      <button id="logoutBtn" class="linkbtn" type="button">登出後台</button>
+    </div>
+    <p id="mustChange" class="warn hidden">你用緊臨時／初始密碼，請去「我的帳戶」改一個新密碼。</p>
+
+    <nav class="tabs" id="adminTabs">
+      <button class="tab active" data-tab="players" type="button">玩家管理</button>
+      <button class="tab" data-tab="offers" type="button">優惠／推廣</button>
+      <button class="tab" data-tab="orders" type="button">訂單</button>
+      <button class="tab" data-tab="products" type="button">商店產品</button>
+      <button class="tab" data-tab="staff" id="staffTab" type="button">員工帳戶</button>
+      <button class="tab" data-tab="audit" id="auditTab" type="button">更改紀錄</button>
+      <button class="tab" data-tab="account" type="button">我的帳戶</button>
+    </nav>
+
+    <!-- 玩家 -->
+    <section id="tab-players">
+      <h2>玩家搜尋</h2>
+      <form id="searchForm" class="searchbar">
+        <input id="q" type="search" placeholder="顯示名／電郵／Account ID">
+        <select id="provider">
+          <option value="">全部登入方式</option>
+          <option value="google">Google</option>
+          <option value="apple">Apple</option>
+          <option value="email">電郵</option>
+          <option value="guest">訪客</option>
+        </select>
+        <button class="authbtn" type="submit">搜尋</button>
+      </form>
+      <div id="playerList"></div>
+      <div class="pager">
+        <button id="prevPage" class="authbtn" type="button">上一頁</button>
+        <span id="pageInfo"></span>
+        <button id="nextPage" class="authbtn" type="button">下一頁</button>
+      </div>
+
+      <section id="detailBox" class="hidden">
+        <h2>玩家資料</h2>
+        <div id="playerDetail"></div>
+
+        <h3>快速派獎</h3>
+        <form id="grantForm" class="searchbar">
+          <input id="g_tokens" type="number" min="0" step="1" placeholder="派代幣數量">
+          <input id="g_energy" type="number" min="0" max="5" step="1" placeholder="派對戰次數（上限 5）">
+          <input id="g_reason" maxlength="500" placeholder="派獎原因（必填）">
+          <button class="authbtn" type="submit">派俾玩家</button>
+        </form>
+
+        <h3>派現有優惠俾呢位玩家</h3>
+        <form id="assignForm" class="searchbar">
+          <select id="assignOffer"></select>
+          <input id="assignReason" maxlength="500" placeholder="原因（可選）">
+          <button class="authbtn" type="submit">派優惠</button>
+        </form>
+
+        <h3>手動更改參數（客戶服務）</h3>
+        <form id="editForm">
+          <div class="editgrid">
+            <label>顯示名<input id="f_name" maxlength="24"></label>
+            <label>等級 Lv.（1–10）<input id="f_level" type="number" min="1" max="10" step="1"></label>
+            <label>經驗 XP<input id="f_xp" type="number" min="0" step="1"></label>
+            <label>代幣<input id="f_tokens" type="number" min="0" step="1"></label>
+            <label>對戰次數（0–5）<input id="f_energy" type="number" min="0" max="5" step="1"></label>
+            <label>勝場<input id="f_wins" type="number" min="0" step="1"></label>
+            <label>負場<input id="f_losses" type="number" min="0" step="1"></label>
+            <label>和局<input id="f_draws" type="number" min="0" step="1"></label>
+          </div>
+          <label>更改原因（必填，會留紀錄）
+            <input id="f_reason" maxlength="500"
+                   placeholder="例如：玩家反映贏咗冇加代幣，補返俾佢">
+          </label>
+          <button class="bigbtn" type="submit">儲存更改</button>
+        </form>
+
+        <h3>玩家優惠／折扣券</h3>
+        <ul id="playerOfferList" class="history"></ul>
+        <h3>最近對局</h3>
+        <ul id="historyList" class="history"></ul>
+        <h3>代幣帳目</h3>
+        <ul id="ledgerList" class="history"></ul>
+        <section id="chatBox" class="hidden">
+          <h3>對話紀錄（只限 Owner／Admin）</h3>
+          <p class="hint">一般客戶服務睇唔到對話內容。每次查看都會留審計紀錄（邊個員工睇咗邊位玩家嘅對話）。</p>
+          <button id="viewChatsBtn" class="authbtn" type="button">查看對話紀錄</button>
+          <div id="chatList"></div>
+        </section>
+        <h3>呢位玩家嘅後台更改紀錄</h3>
+        <ul id="playerAuditList" class="history"></ul>
+      </section>
+    </section>
+
+    <!-- 優惠 -->
+    <section id="tab-offers" class="hidden">
+      <h2>優惠／推廣</h2>
+      <div id="offerList"></div>
+      <div id="offerCreateBox">
+        <h3>開新優惠（只限 owner／admin）</h3>
+        <form id="offerForm">
+          <div class="editgrid">
+            <label>優惠名<input id="o_name" maxlength="60" placeholder="例如：新玩家送 500 代幣"></label>
+            <label>類型
+              <select id="o_type">
+                <option value="token_grant">送代幣</option>
+                <option value="energy_grant">送對戰次數</option>
+                <option value="discount_coupon">折扣券（未來商店用）</option>
+                <option value="free_reveal">免費公開手牌次數</option>
+                <option value="special_unlock">解鎖特別牌</option>
+              </select>
+            </label>
+            <label>數量（代幣／對戰次數／次數）<input id="o_amount" type="number" min="0" step="1"></label>
+            <label>折扣類型
+              <select id="o_discountType">
+                <option value="percent">百分比 %</option>
+                <option value="fixed">固定金額</option>
+              </select>
+            </label>
+            <label>折扣值<input id="o_discountValue" type="number" min="0" step="1"></label>
+            <label>特別牌
+              <select id="o_specialId">
+                <option value="">（唔適用）</option>
+                <option value="lock">鎖</option><option value="bomb">炸彈</option>
+                <option value="reverse">反轉</option><option value="seal">封格</option>
+                <option value="boost">強化</option><option value="weaken">削弱</option>
+                <option value="wild">萬能</option><option value="extra">連擊</option>
+                <option value="swap">交換</option><option value="copy">複製</option>
+                <option value="repair">修復</option>
+              </select>
+            </label>
+            <label>對象
+              <select id="o_target">
+                <option value="all">全部玩家</option>
+                <option value="new">新玩家（7 日內、少過 5 局）</option>
+                <option value="specific">指定玩家</option>
+              </select>
+            </label>
+            <label>指定玩家 Account ID<input id="o_targetPlayerId" placeholder="指定玩家先填"></label>
+            <label>開始時間<input id="o_startsAt" type="datetime-local"></label>
+            <label>結束時間<input id="o_endsAt" type="datetime-local"></label>
+            <label>最多領取人數（0＝不限）<input id="o_maxRedemptions" type="number" min="0" step="1" value="0"></label>
+            <label>優惠碼（可選）<input id="o_promoCode" maxlength="32" placeholder="玩家領取時要入"></label>
+          </div>
+          <button class="bigbtn" type="submit">開優惠</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- 員工 -->
+    
+    <!-- 訂單 -->
+    <section id="tab-orders" class="hidden">
+      <h2>訂單（Stripe）</h2>
+      <p class="hint">客戶服務可以睇訂單；退款／補償要 owner／admin 處理，全部留紀錄。</p>
+      <form id="orderSearchForm" class="searchbar">
+        <input id="orderQ" type="search" placeholder="訂單 ID／玩家／電郵／Stripe ID">
+        <select id="orderStatus"><option value="">全部狀態</option>
+          <option value="pending">待付款</option><option value="paid">已付款</option>
+          <option value="refunded">已退款</option><option value="cancelled">已取消</option>
+          <option value="unmatched">未配對</option></select>
+        <button class="authbtn" type="submit">搜尋</button>
+      </form>
+      <div id="orderList"></div>
+      <section id="orderDetailBox" class="hidden">
+        <h3>訂單詳情</h3><div id="orderDetail"></div>
+        <form id="refundForm" class="searchbar">
+          <input id="refundReason" maxlength="500" placeholder="退款原因（必填）">
+          <label><input id="refundManual" type="checkbox"> 手動退款（唔經 Stripe）</label>
+          <button class="authbtn" type="submit">確認退款</button>
+        </form>
+        <form id="compensateForm" class="searchbar">
+          <input id="c_tokens" type="number" min="0" step="1" placeholder="補償代幣">
+          <input id="c_energy" type="number" min="0" max="5" step="1" placeholder="補償對戰次數">
+          <input id="c_reason" maxlength="500" placeholder="補償原因（必填）">
+          <button class="authbtn" type="submit">派補償</button>
+        </form>
+      </section>
+    </section>
+
+    <!-- 商店產品 -->
+    <section id="tab-products" class="hidden">
+      <h2>商店產品</h2>
+      <p class="hint" id="stripeStatus"></p>
+      <div id="productList"></div>
+      <h3>新增／更改產品（owner／admin）</h3>
+      <form id="productForm">
+        <div class="editgrid">
+          <label>產品 ID（新增先填）<input id="pr_id" placeholder="pack_small"></label>
+          <label>名稱<input id="pr_name"></label>
+          <label>說明<input id="pr_description"></label>
+          <label>類型<select id="pr_kind"><option value="tokens">代幣</option>
+            <option value="energy">對戰次數</option><option value="reveal">公開手牌</option>
+            <option value="pass">月費 Pass</option></select></label>
+          <label>代幣數量<input id="pr_tokens" type="number" min="0" step="1"></label>
+          <label>對戰次數數量<input id="pr_energy" type="number" min="0" step="1"></label>
+          <label>免費公開手牌次數<input id="pr_reveal" type="number" min="0" step="1"></label>
+          <label>Pass 日數<input id="pr_passDays" type="number" min="0" step="1"></label>
+          <label>HKD 價錢（分，HK$18=1800）<input id="pr_hkd" type="number" min="0" step="1"></label>
+          <label>TWD 價錢（分，NT$75=7500）<input id="pr_twd" type="number" min="0" step="1"></label>
+          <label>排序<input id="pr_sort" type="number" step="1"></label>
+          <label>狀態<select id="pr_active"><option value="true">上架</option>
+            <option value="false">下架</option></select></label>
+        </div>
+        <label>更改原因<input id="pr_reason" maxlength="500" placeholder="例如：調整代幣包價錢"></label>
+        <button class="bigbtn" type="submit">儲存產品</button>
+      </form>
+    </section>
+
+<section id="tab-staff" class="hidden">
+      <h2>員工帳戶</h2>
+      <div id="staffList"></div>
+      <h3>新增員工（客戶服務／admin）</h3>
+      <form id="staffForm">
+        <div class="editgrid">
+          <label>用戶名<input id="s_username" autocomplete="off" placeholder="例如 cs01"></label>
+          <label>電郵（可選）<input id="s_email" type="email"></label>
+          <label>臨時密碼（至少 10 字）<input id="s_password" type="password" autocomplete="new-password"></label>
+          <label>角色
+            <select id="s_role">
+              <option value="customer_service">客戶服務</option>
+              <option value="admin">admin</option>
+              <option value="owner">owner（只限 owner 新增）</option>
+            </select>
+          </label>
+        </div>
+        <button class="bigbtn" type="submit">新增員工</button>
+      </form>
+      <p class="hint">客戶服務可以睇玩家、派代幣／對戰次數、派現有優惠、改玩家參數（要填原因）；
+        唔可以管理員工、開新優惠或者睇完整更改紀錄。</p>
+    </section>
+
+    <!-- 紀錄 -->
+    <section id="tab-audit" class="hidden">
+      <h2>全部後台更改紀錄</h2>
+      <ul id="auditList" class="history"></ul>
+    </section>
+
+    <!-- 我的帳戶 -->
+    <section id="tab-account" class="hidden">
+      <h2>我的帳戶</h2>
+      <form id="changePwForm">
+        <label>而家嘅密碼<input id="cp_current" type="password" autocomplete="current-password"></label>
+        <label>新密碼（至少 10 字）<input id="cp_new" type="password" autocomplete="new-password"></label>
+        <button class="bigbtn" type="submit">改密碼</button>
+      </form>
+    </section>
+  </section>
+</main>
+<script src="/admin.js?v=20261224t"></script>
+</body>
+</html>

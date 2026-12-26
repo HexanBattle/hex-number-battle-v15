@@ -624,18 +624,9 @@ function render(){
 async function place(q,r){
   if(isSpectator())return;
   if(!selected){$('gameMsg').textContent=t('pickCard');return;}
-  const mine=myColor();
-  const card=(state.hands[mine]||[]).find(c=>c.id===selected);
-  let wildValue;
-  if(card&&card.special==='wild'){
-    const raw=prompt(t('wildPrompt'),'10');
-    if(raw===null)return;
-    wildValue=parseInt(raw,10);
-    if(!(wildValue>=1&&wildValue<=10)){$('gameMsg').textContent=t('wildPrompt');return;}
-  }
   try{
     const d=await api(`/api/rooms/${session.code}/move`,
-      {token:currentToken(),cardId:selected,q,r,wildValue});
+      {token:currentToken(),cardId:selected,q,r});
     state=d.state;selected=null;
     localStorage.setItem('hexTutorialDone','1');
     $('gameMsg').textContent='';render();
