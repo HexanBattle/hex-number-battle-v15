@@ -1391,42 +1391,72 @@ function flipWithNumber(g, placed, color){
       n.owner = color;
   }
 }
-function applyMove(g, color, card, q, r){
+function applySpecialEffect(g, color, cell, effect){
+  // Shared by a normal special card and by Copy copying that effect at the
+  // copy cell. 'copy' itself is never an effect here (no recursive copy).
+  const opp = color==='blue'?'red':'blue';
+  const adj = neighbours(g,cell);
+  const numbered = adj.filter(n=>n.owner==='blue'||n.owner==='red');
+  switch(effect){
+    case 'lock': numbered.forEach(n=>n.locked=true); break;
+    case 'bomb': numbered.filter(n=>!n.locked).forEach(n=>{n.owner='neutral';}); break;
+    case 'reverse': numbered.filter(n=>!n.locked).forEach(n=>{n.owner=n.owner==='blue'?'red':'blue';}); break;
+    case 'seal': adj.filter(n=>n.owner===null).forEach(n=>{n.owner='sealed';}); break;
+    case 'boost': numbered.filter(n=>n.owner===color).forEach(n=>{n.value+=2;}); break;
+    case 'weaken': numbered.filter(n=>n.owner===opp).forEach(n=>{n.value=Math.max(1,n.value-2);}); break;
+    case 'repair': adj.filter(n=>n.owner==='neutral').forEach(n=>{n.owner=color;}); break;
+    case 'wild': numbered.filter(n=>n.owner===opp&&!n.locked).forEach(n=>{n.owner=color;}); break;
+    case 'extra': return true;
+    case 'swap': {
+      const own=g.cells.filter(c=>c.owner===color), foe=g.cells.filter(c=>c.owner===opp);
+      if (own.length&&foe.length){
+        const a=own.reduce((m,c)=>c.value<m.value?c:m), b=foe.reduce((m,c)=>c.value>m.value?c:m);
+        a.owner=opp; b.owner=color;
+      } break; }
+  }
+  return false;
+}
+function copyEffectOptions(g, cell){
+  // Distinct neighbouring special effects Copy may trigger. A neighbouring
+  // Copy cell is excluded, so copy can never recursively copy copy.
+  return [...new Set(neighbours(g,cell)
+    .filter(n=>n.owner==='special' && n.special && n.special!=='copy')
+    .map(n=>n.special))];
+}
+function applyMove(g, color, card, q, r, copyChoice){
   const cell = cellAt(g,q,r);
   if (!cell) return 'cell_not_found';
   if (cell.owner!==null) return 'cell_occupied';
-  const opp = color==='blue'?'red':'blue';
   let extraTurn = false;
-  if (card.type==='num' || card.special==='copy'){
-    let value = card.value;
-    if (card.special==='copy'){
-      const own = neighbours(g,cell).filter(n=>n.owner===color).map(n=>n.value||0);
-      value = own.length ? Math.max(...own) : 1;
-    }
-    cell.owner=color; cell.value=value; cell.special=card.special||null; cell.specialOwner=color;
+  if (card.type==='num'){
+    cell.owner=color; cell.value=card.value; cell.special=null; cell.specialOwner=color;
     flipWithNumber(g, cell, color);
+  } else if (card.special==='copy'){
+    const own = neighbours(g,cell).filter(n=>n.owner===color);
+    if (own.length){
+      // Adjacent own scored tile: copy the largest number, score + flip.
+      cell.owner=color; cell.value=Math.max(...own.map(n=>n.value||0));
+      cell.special='copy'; cell.specialOwner=color;
+      flipWithNumber(g, cell, color);
+    } else {
+      // No own number: player chooses one neighbouring special effect to
+      // trigger at the copy cell (non-scoring). Neither -> wasted card:
+      // still playable, occupies the cell, scores nothing, no effect.
+      const options = copyEffectOptions(g,cell);
+      if (options.length){
+        if (!copyChoice) return 'copy_choice_required';
+        if (!options.includes(copyChoice)) return 'copy_choice_invalid';
+      }
+      cell.owner='special'; cell.special='copy';
+      cell.copiedSpecial=options.length?copyChoice:null;
+      cell.specialOwner=color; cell.value=null;
+      if (options.length) extraTurn = applySpecialEffect(g,color,cell,copyChoice);
+    }
   } else {
     cell.owner='special'; cell.special=card.special; cell.specialOwner=color; cell.value=null;
-    const adj = neighbours(g,cell);
-    const numbered = adj.filter(n=>n.owner==='blue'||n.owner==='red');
-    switch(card.special){
-      case 'lock': numbered.forEach(n=>n.locked=true); break;
-      case 'bomb': numbered.filter(n=>!n.locked).forEach(n=>{n.owner='neutral';}); break;
-      case 'reverse': numbered.filter(n=>!n.locked).forEach(n=>{n.owner=n.owner==='blue'?'red':'blue';}); break;
-      case 'seal': adj.filter(n=>n.owner===null).forEach(n=>{n.owner='sealed';}); break;
-      case 'boost': numbered.filter(n=>n.owner===color).forEach(n=>{n.value+=2;}); break;
-      case 'weaken': numbered.filter(n=>n.owner===opp).forEach(n=>{n.value=Math.max(1,n.value-2);}); break;
-      case 'repair': adj.filter(n=>n.owner==='neutral').forEach(n=>{n.owner=color;}); break;
-      case 'wild': numbered.filter(n=>n.owner===opp&&!n.locked).forEach(n=>{n.owner=color;}); break;
-      case 'extra': extraTurn=true; break;
-      case 'swap': {
-        const own=g.cells.filter(c=>c.owner===color), foe=g.cells.filter(c=>c.owner===opp);
-        if (own.length&&foe.length){
-          const a=own.reduce((m,c)=>c.value<m.value?c:m), b=foe.reduce((m,c)=>c.value>m.value?c:m);
-          a.owner=opp; b.owner=color;
-        } break; }
-    }
+    extraTurn = applySpecialEffect(g,color,cell,card.special);
   }
+  const opp = color==='blue'?'red':'blue';
   g.moveNo++; g.lastMove={ color, q, r, card:card.special||card.value };
   if (g.decks[color].length) g.hands[color].push(g.decks[color].shift());
   const playable = g.cells.some(c=>c.owner===null);
@@ -1445,15 +1475,33 @@ function aiMove(g){
   const color='red'; let best=null;
   for (const card of g.hands[color]){
     for (const cell of g.cells.filter(c=>c.owner===null)){
-      const clone = JSON.parse(JSON.stringify(g));
-      const cCard = clone.hands[color].find(c=>c.id===card.id);
-      clone.hands[color]=clone.hands[color].filter(c=>c.id!==card.id);
-      if (applyMove(clone,color,cCard,cell.q,cell.r)) continue;
-      const s=scores(clone), diff=s.red-s.blue + Math.random()*0.5;
-      if (!best||diff>best.diff) best={diff,cardId:card.id,q:cell.q,r:cell.r};
+      // Copy with no adjacent own number: AI tries every neighbouring
+      // special effect and keeps the best-scoring choice.
+      let choices=[null];
+      if (card.special==='copy' &&
+          !neighbours(g,cell).some(n=>n.owner===color))
+        choices=copyEffectOptions(g,cell);
+      for (const copyChoice of choices){
+        const clone = JSON.parse(JSON.stringify(g));
+        const cCard = clone.hands[color].find(c=>c.id===card.id);
+        clone.hands[color]=clone.hands[color].filter(c=>c.id!==card.id);
+        if (applyMove(clone,color,cCard,cell.q,cell.r,copyChoice)) continue;
+        const s=scores(clone), diff=s.red-s.blue + Math.random()*0.5;
+        if (!best||diff>best.diff) best={diff,cardId:card.id,q:cell.q,r:cell.r,copyChoice};
+      }
     }
   }
   return best;
+}
+function runAiTurns(g){
+  // Loop so Combo (or Copy copying Combo) does not strand the game on red.
+  let guard=0;
+  while (g.status==='playing' && g.turn==='red' && guard++<20){
+    const mv=aiMove(g); if (!mv) break;
+    const ai=g.hands.red.find(c=>c.id===mv.cardId); if (!ai) break;
+    g.hands.red=g.hands.red.filter(c=>c.id!==mv.cardId);
+    if (applyMove(g,'red',ai,mv.q,mv.r,mv.copyChoice)) break;
+  }
 }
 
 // ---------------------------------------------------------------- friends / presence
@@ -2767,14 +2815,9 @@ const server = http.createServer(async (req,res)=>{
         const idx=g.hands[color].findIndex(c=>c.id===b.cardId);
         if (idx<0) return send(res,400,{error:'card_not_in_hand'});
         const [card]=g.hands[color].splice(idx,1);
-        const err=applyMove(g,color,card,parseInt(b.q),parseInt(b.r));
+        const err=applyMove(g,color,card,parseInt(b.q),parseInt(b.r),b.copyChoice);
         if (err){ g.hands[color].splice(idx,0,card); return send(res,400,{error:err}); }
-        if (room.mode==='ai' && g.status==='playing' && g.turn==='red'){
-          const mv=aiMove(g);
-          if (mv){ const ai=g.hands.red.find(c=>c.id===mv.cardId);
-            g.hands.red=g.hands.red.filter(c=>c.id!==mv.cardId);
-            applyMove(g,'red',ai,mv.q,mv.r); }
-        }
+        if (room.mode==='ai') runAiTurns(g);
         awardIfFinished(room);
         return send(res,200,{ state:publicState(room,color) });
       }
@@ -2812,12 +2855,7 @@ const server = http.createServer(async (req,res)=>{
           unlockedSpecials:room.poolUnlocked||[]});
         room.reveal={status:'none',requestedBy:null}; room.status='playing';
         room.joinRequests=[]; room.messages=[];
-        if (room.mode==='ai' && room.game.turn==='red'){
-          const mv=aiMove(room.game);
-          if (mv){ const ai=room.game.hands.red.find(c=>c.id===mv.cardId);
-            room.game.hands.red=room.game.hands.red.filter(c=>c.id!==mv.cardId);
-            applyMove(room.game,'red',ai,mv.q,mv.r,10); }
-        }
+        if (room.mode==='ai') runAiTurns(room.game);
         const mine=payers.find(x=>x.color===color);
         return send(res,200,{ state:publicState(room,color),
           account:mine?publicAccount(mine.acct,true):undefined });
@@ -2865,7 +2903,7 @@ if (require.main===module){
     console.log('hex-number-battle listening on '+PORT+' persistence='+store.mode)))
     .catch(e => { console.error('store init failed:', e); process.exit(1); });
 }
-module.exports={ server, store, PersistentStore, newGame, applyMove, scores,
+module.exports={ server, store, PersistentStore, newGame, applyMove, scores, copyEffectOptions, aiMove,
   _test:{ resolveProviderLogin, mergeAccounts, awardIfFinished, createAccount,
     grantBindingReward, BINDING_REWARD_TOKENS,
     getOrCreateGuestAccount, publicAccount, levelFromXp, accountHasProgress, appleClientSecret,
