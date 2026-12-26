@@ -1352,8 +1352,10 @@ function buildDecks(size, specialMode, level, rng, unlockedSpecials){
   }
   const specials = shuffle(pool, rng).slice(0, specialCount);
   const numCount = perPlayer - specialCount;
+  // unique numbers 1..numCount (short 1-10, medium 1-18, long 1-25 with no specials);
+  // special cards replace the highest numbers
   const values = [];
-  for (let i=0;i<numCount;i++) values.push((i%10)+1);
+  for (let i=0;i<numCount;i++) values.push(i+1);
   const template = shuffle(
     [...values.map(v=>({type:'num',value:v})), ...specials.map(s=>({type:'special',special:s}))],
     rng);
